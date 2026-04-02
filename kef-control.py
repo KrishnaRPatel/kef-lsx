@@ -87,7 +87,7 @@ async def cmd_volume(args):
     
     speaker = get_speaker(args.host, args.port)
     try:
-        await speaker.set_volume(args.level)
+        await speaker.set_volume(args.level / 100)
         print(f"{Colors.GREEN}✓ Volume set to {args.level}{Colors.NC}")
     except Exception as e:
         print(f"{Colors.RED}✗ Error: {e}{Colors.NC}")
@@ -104,9 +104,10 @@ async def cmd_vol_up(args):
         if current is None:
             print(f"{Colors.RED}✗ Could not get current volume{Colors.NC}")
             sys.exit(1)
-        new_volume = min(100, current + amount)
-        await speaker.set_volume(new_volume)
-        print(f"{Colors.GREEN}✓ Volume increased from {current} to {new_volume}{Colors.NC}")
+        current_pct = round(current * 100)
+        new_pct = min(100, current_pct + amount)
+        await speaker.set_volume(new_pct / 100)
+        print(f"{Colors.GREEN}✓ Volume increased from {current_pct} to {new_pct}{Colors.NC}")
     except Exception as e:
         print(f"{Colors.RED}✗ Error: {e}{Colors.NC}")
         sys.exit(1)
@@ -122,9 +123,10 @@ async def cmd_vol_down(args):
         if current is None:
             print(f"{Colors.RED}✗ Could not get current volume{Colors.NC}")
             sys.exit(1)
-        new_volume = max(0, current - amount)
-        await speaker.set_volume(new_volume)
-        print(f"{Colors.GREEN}✓ Volume decreased from {current} to {new_volume}{Colors.NC}")
+        current_pct = round(current * 100)
+        new_pct = max(0, current_pct - amount)
+        await speaker.set_volume(new_pct / 100)
+        print(f"{Colors.GREEN}✓ Volume decreased from {current_pct} to {new_pct}{Colors.NC}")
     except Exception as e:
         print(f"{Colors.RED}✗ Error: {e}{Colors.NC}")
         sys.exit(1)
@@ -195,7 +197,7 @@ async def cmd_status(args):
         # Get volume
         try:
             volume = await asyncio.wait_for(speaker.get_volume(), timeout=3.0)
-            print(f"Volume: {volume}")
+            print(f"Volume: {round(volume * 100)}")
         except asyncio.TimeoutError:
             print(f"Volume: {Colors.YELLOW}Timeout{Colors.NC}")
         except Exception as e:
